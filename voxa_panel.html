@@ -74,7 +74,7 @@
         <h3>Comentarios analizados</h3>
         <p class="comentarios-intro">Muestras reales anonimizadas correspondientes a la vista seleccionada:</p>
         <p>
-            <input type="text" id="buscador-comentarios" placeholder="🔍 Filtrar por palabra clave (ej: app, comisiones, espera)..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:5px;">
+            <input type="text" id="buscador-comentarios" placeholder="🔍 Filtrar por palabra clave (ej: app, comisiones, espera)...">
         </p>
         <div id="lista-comentarios" class="lista-comentarios"></div>
     </section>
@@ -192,7 +192,7 @@
         contenedor.innerHTML = '';
 
         if (comentarios.length === 0) {
-            contenedor.innerHTML = '<p style="color:#64748b; font-style:italic;">No hay comentarios que coincidan con "' + textoBusqueda + '" en esta plataforma.</p>';
+            contenedor.innerHTML = '<p class="comentarios-vacio">No hay comentarios que coincidan con "' + textoBusqueda + '" en esta plataforma.</p>';
             return;
         }
 
