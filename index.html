@@ -36,7 +36,20 @@
         <p>🟡 <b>Regular:</b> entre -20 y 0</p>
         <p>🔴 <b>Crítico:</b> menor que -20</p>
 
-        <!-- Enlace a la página 2 -->
+        <!-- DIAGNÓSTICO EJECUTIVO POR BANCO (CONECTADO A DATOS_VOXA.JS) -->
+        <div style="background:#eff6ff; padding:18px 20px; border-left:5px solid #2c52ed; border-radius:4px; margin:22px 0;">
+            <p style="margin-top:0;"><b>🔎 Diagnóstico rápido por entidad:</b></p>
+            <label for="selector-diagnostico">Selecciona un banco para ver su resumen ejecutivo:</label><br>
+            <select id="selector-diagnostico" onchange="generarDiagnostico()">
+                <option value="CaixaBank">CaixaBank</option>
+                <option value="BBVA">BBVA</option>
+                <option value="Santander">Santander</option>
+            </select>
+
+            <div id="ficha-diagnostico" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Enlace a las otras páginas -->
         <p>
             <a class="boton" href="voxa_panel.html">Ver detalle por plataforma →</a>
             <a class="boton" href="categorias.html">Ver por categorías →</a>
@@ -48,6 +61,55 @@
     </footer>
 
 </div>
+
+<!-- LECTURA DEL ARCHIVO DE DATOS EXTERNO -->
+<script src="datos_voxa.js"></script>
+
+<script>
+    function generarDiagnostico() {
+        const bancoSeleccionado = document.getElementById('selector-diagnostico').value;
+
+        // 1. Buscamos sus datos globales en datosGlobales.todas
+        const datosBanco = datosGlobales.todas.filas.find(function(fila) {
+            return fila.banco === bancoSeleccionado;
+        });
+
+        // 2. Mapeamos el nombre del banco a la clave que usa datosCategorias
+        const mapaClaves = {
+            'CaixaBank': 'caixa',
+            'BBVA': 'bbva',
+            'Santander': 'santander'
+        };
+        const clave = mapaClaves[bancoSeleccionado];
+
+        // 3. Recorremos datosCategorias para detectar su mejor y peor tema
+        let mejorCat = datosCategorias[0];
+        let peorCat = datosCategorias[0];
+
+        datosCategorias.forEach(function(cat) {
+            if (cat[clave] > mejorCat[clave]) {
+                mejorCat = cat;
+            }
+            if (cat[clave] < peorCat[clave]) {
+                peorCat = cat;
+            }
+        });
+
+        // 4. Semáforo del sentimiento global
+        let semaforo = '🔴 Crítico';
+        if (datosBanco.neto > 0) semaforo = '🟢 Bueno';
+        else if (datosBanco.neto >= -20) semaforo = '🟡 Regular';
+
+        // 5. Pintamos la ficha ejecutiva en pantalla
+        document.getElementById('ficha-diagnostico').innerHTML =
+            '<p style="margin:6px 0;">📌 <b>Sentimiento global:</b> ' + datosBanco.neto + ' (' + semaforo + ') sobre ' + datosBanco.total + ' menciones.</p>' +
+            '<p style="margin:6px 0;">📈 <b>Mayor fortaleza:</b> ' + mejorCat.nombre + ' (' + (mejorCat[clave] > 0 ? '+' : '') + mejorCat[clave] + ')</p>' +
+            '<p style="margin:6px 0 0 0;">📉 <b>Principal punto de mejora:</b> ' + peorCat.nombre + ' (' + peorCat[clave] + ')</p>';
+    }
+
+    // Ejecutamos la función nada más abrir la página para mostrar CaixaBank por defecto
+    generarDiagnostico();
+</script>
 
 </body>
 </html>

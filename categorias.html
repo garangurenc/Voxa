@@ -27,6 +27,13 @@
         <h3>Sentimiento neto por categoría</h3>
         <p>¿En qué temas destaca cada banco? Cada número es el sentimiento neto (de -100 a +100) de las menciones sobre ese tema.</p>
 
+        <p>
+            <button type="button" onclick="renderizarCategorias('todos')">Todas las categorías</button>
+            <button type="button" onclick="renderizarCategorias('CaixaBank')">🏆 Gana CaixaBank</button>
+            <button type="button" onclick="renderizarCategorias('BBVA')">🏆 Gana BBVA</button>
+            <button type="button" onclick="renderizarCategorias('Santander')">🏆 Gana Santander</button>
+        </p>
+
         <table>
             <thead>
                 <tr>
@@ -43,6 +50,8 @@
                 </tr>
             </tbody>
         </table>
+
+        <p id="resumen-categorias" style="font-family:sans-serif; font-size:0.95em; color:#11152c;"></p>
     </div>
 
     <footer>
@@ -80,19 +89,32 @@
         }
     }
 
-    // Construimos la tabla recorriendo el array con forEach
-    let html = '';
-    categorias.forEach(function(cat) {
-        html += '<tr>' +
-            '<td><b>' + cat.nombre + '</b></td>' +
-            '<td>' + clasificar(cat.caixa) + ' ' + cat.caixa + '</td>' +
-            '<td>' + clasificar(cat.bbva) + ' ' + cat.bbva + '</td>' +
-            '<td>' + clasificar(cat.santander) + ' ' + cat.santander + '</td>' +
-            '<td><b>🏆 ' + mejorBanco(cat) + '</b></td>' +
-        '</tr>';
-    });
+    function renderizarCategorias(filtroBanco) {
+        let html = '';
+        let contador = 0;
 
-    document.getElementById('cuerpo-categorias').innerHTML = html;
+        categorias.forEach(function(cat) {
+            const ganador = mejorBanco(cat);
+            if (filtroBanco !== 'todos' && ganador !== filtroBanco) {
+                return;
+            }
+            contador++;
+            html += '<tr>' +
+                '<td><b>' + cat.nombre + '</b></td>' +
+                '<td>' + clasificar(cat.caixa) + ' ' + cat.caixa + '</td>' +
+                '<td>' + clasificar(cat.bbva) + ' ' + cat.bbva + '</td>' +
+                '<td>' + clasificar(cat.santander) + ' ' + cat.santander + '</td>' +
+                '<td><b>🏆 ' + ganador + '</b></td>' +
+            '</tr>';
+        });
+
+        document.getElementById('cuerpo-categorias').innerHTML = html || '<tr><td colspan="5">Ninguna categoría encontrada.</td></tr>';
+        document.getElementById('resumen-categorias').innerHTML =
+            'Mostrando <b>' + contador + '</b> de ' + categorias.length + ' categorías analizadas.';
+    }
+
+    // Carga inicial mostrando todas
+    renderizarCategorias('todos');
 </script>
 
 </body>

@@ -73,6 +73,9 @@
     <section class="comentarios-section" id="caja-comentario">
         <h3>Comentarios analizados</h3>
         <p class="comentarios-intro">Muestras reales anonimizadas correspondientes a la vista seleccionada:</p>
+        <p>
+            <input type="text" id="buscador-comentarios" placeholder="🔍 Filtrar por palabra clave (ej: app, comisiones, espera)..." style="width:100%; max-width:450px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:5px;">
+        </p>
         <div id="lista-comentarios" class="lista-comentarios"></div>
     </section>
 
@@ -174,10 +177,24 @@
         return 'badge-negativo';
     }
 
+    function filtrarComentariosPorTexto(lista, textoBusqueda) {
+        const termino = textoBusqueda.trim().toLowerCase();
+        if (!termino) return lista;
+        return lista.filter(function(c) {
+            return c.texto.toLowerCase().includes(termino) || c.banco.toLowerCase().includes(termino);
+        });
+    }
+
     function pintarComentarios() {
         const contenedor = document.getElementById('lista-comentarios');
-        const comentarios = obtenerComentarios(redActual);
+        const textoBusqueda = document.getElementById('buscador-comentarios').value;
+        const comentarios = filtrarComentariosPorTexto(obtenerComentarios(redActual), textoBusqueda);
         contenedor.innerHTML = '';
+
+        if (comentarios.length === 0) {
+            contenedor.innerHTML = '<p style="color:#64748b; font-style:italic;">No hay comentarios que coincidan con "' + textoBusqueda + '" en esta plataforma.</p>';
+            return;
+        }
 
         comentarios.forEach(function(comentario) {
             const tarjeta = document.createElement('article');
@@ -218,6 +235,11 @@
         redActual = e.target.value;
         document.getElementById('etiqueta-fuente').textContent = e.target.options[e.target.selectedIndex].text;
         pintarTabla();
+    });
+
+    // Evento al escribir en el buscador de comentarios
+    document.getElementById('buscador-comentarios').addEventListener('input', function() {
+        pintarComentarios();
     });
 </script>
 
